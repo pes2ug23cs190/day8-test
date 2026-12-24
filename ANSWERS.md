@@ -5,43 +5,43 @@ Prediction:
 true
 false
 true
-Reason: s1 and s2 are string literals so Java puts them in the string pool and both point to the same object (s1 == s2 is true). s3 uses new String("java"), creating a separate object on the heap (s1 == s3 is false). equals() compares the actual text inside the strings, not memory references, so s1.equals(s3) is true.
+Reason: s1 and s2 are literals so they share the same string pool object. s3 uses new String so it makes a separate object, which is why == is false. equals() checks the actual text so it returns true.
 Actual output:
 true
 false
 true
-Right, because == compares references while equals() compares string content.
+Right, because == checks reference and equals checks the word itself.
 
 ## Q2
 Prediction:
 3.0
-Reason: Both total and count are int, so total / count does integer division first (7 / 2 = 3), dropping the .5 before assigning to double.
+Reason: total and count are both ints, so 7 / 2 gives 3 first and only after that it gets stored in a double.
 Fix: double average = (double) total / count;
 Actual output:
-3.0 (before fix) / 3.5 (after fix)
-Right, because integer division truncates the decimal part before converting to double.
+3.0 before fix, 3.5 after fix
+Right, integer division drops the .5.
 
 ## Q3
 Prediction:
 500
 500
-Reason: Account y = x makes both x and y point to the same object, so y.balance = 500 changes that shared object and x.balance prints 500. Then y = new Account() makes y point to a brand-new object without affecting x, so x.balance is still 500.
+Reason: y = x makes both point to the same Account object, so changing y.balance updates x.balance too. Then y = new Account() gives y a new object, so x is unaffected and stays 500.
 Actual output:
 500
 500
-Right, because assigning an object copies the reference, not the object itself.
+Right, both references pointed to the same object initially.
 
 ## Q4
 Prediction:
 A
 C
 1
-Reason: The try block prints "A" and prepares to return 1, but Java runs the finally block before exiting the method. So "C" prints next, and only then does check() return 1 to main, which prints 1.
+Reason: try prints A and hits return 1, but finally still runs before the method exits, so C prints first and then 1 is returned to main.
 Actual output:
 A
 C
 1
-Right, because finally always executes before the method actually returns.
+Right, finally runs before returning.
 
 ## Q5
 Prediction:
@@ -49,55 +49,51 @@ L2 start
 L3 start
 Caught in main
 Done
-Reason: 5 / 0 throws an ArithmeticException inside level3(), immediately stopping it. Since level2() has no try/catch, the exception climbs straight up to main().
-Skipped lines & why: "L3 end" and "L2 end" are skipped because execution jumps straight to the matching catch block in main().
-If level2 had its own try/catch around level3(): level2() would catch the exception, "L3 end" would still be skipped, "L2 end" would run, and the catch block in main() would not run.
+Reason: 5 / 0 throws ArithmeticException in level3 and stops it there. level2 doesn't catch it so it goes up to main.
+Skipped lines: "L3 end" and "L2 end" get skipped because it jumps straight to catch in main.
+If level2 had try/catch around level3: level2 would catch it, so L3 end is still skipped, L2 end would print, and main's catch wouldn't run.
 Actual output:
 L2 start
 L3 start
 Caught in main
 Done
-Right, because the exception unwinds the call stack until a matching catch block is found.
+Right, exception bubbles up until caught.
 
 ## Q6
-- a) The railway's booking server doesn't respond: Checked — External network failure outside the programmer's control that the caller should explicitly handle (e.g., retry or show an error).
-- b) A programmer passes null as the passenger name: Unchecked — Programming bug / invalid argument (IllegalArgumentException or NullPointerException) that should be fixed in code.
-- c) The train is full when the user tries to book: Checked — Expected business condition during booking that the calling code must explicitly handle and report to the user.
-- d) Code tries to read seat number 120 from an array of 100 seats: Unchecked — ArrayIndexOutOfBoundsException caused by a logic bug in the code.
+a) Checked - server timeout is outside our control so the code should handle it (retry or show message).
+b) Unchecked - passing null is a coding mistake, should be fixed instead of catching everywhere.
+c) Checked - train being full is a normal case during booking that we need to handle and tell the user.
+d) Unchecked - accessing seat 120 in a 100-seat array is an index bug in the code.
 
 ## Q7
 Compiles? No.
-Which line fails & why: a.fetch(); fails to compile because the compiler checks methods using the reference type (Animal), and Animal does not have a fetch() method.
-If deleted, what prints & why: a.sound() prints Woof because of runtime polymorphism—Java calls the overridden method on the actual object (Dog) at runtime.
-Safe way to call fetch():
+Which line fails & why: a.fetch() fails because the reference type is Animal, and Animal doesn't have a fetch() method.
+If deleted: a.sound() prints Woof since the actual object at runtime is Dog.
+Safe way to call fetch(): check with instanceof first, then cast:
 if (a instanceof Dog d) {
 d.fetch();
 }
 Actual output:
-Does not compile on a.fetch(); (Woof if that line is removed).
-Right, because reference type controls what compiles, while actual object type controls which overridden method runs.
-
+Compile error on a.fetch(); prints Woof without that line.
+Right, reference type decides what compiles and object type decides which overridden method runs.
 
 ## Part 2 — A1 Questions
-- Why not multiply 350 by 4.50 / how code avoids double-charging: Slab billing charges different rates for different ranges of units; the code adds the fixed cost of completed lower slabs and only multiplies the remaining units above each threshold (e.g., `units - 200` for the 201–400 slab).
-- Situation where returning instead of printing is more useful: When the caller needs to use the bill amount in further calculations, like summing monthly bills for multiple houses, applying a late fee, or saving it to a database.
+- Why not multiply 350 by 4.50: it's slab-based pricing, so the first 100 are free and next 100 are Rs 2.25. My code adds the fixed amounts for earlier slabs and only multiplies the extra units above each limit.
+- Why return instead of print: useful if you want to reuse the number later, like adding bills together or storing it somewhere.
 
 ## Part 2 — A2 Questions
-- Likely mistake for 66.00: Integer division (`sum / marks.length`) was done before assigning to `double`, which truncated `66.857...` to `66` before formatting.
-- Behavior on {91, 91, 60} (91 vs 60) & defense: Because of `m != max`, my logic returns `60`. That makes sense when asking for the second-highest *distinct* score (the runner-up value below the top score of 91).
-- Why reverse loop stops at middle / what happens if it goes to end: Each iteration swaps a pair from the front and back; stopping at `length / 2` swaps every pair once. If it ran to the end, it would swap every pair back and leave the array unchanged.
-
-
+- Likely mistake for 66.00: they did integer division (sum / marks.length) before storing in a double, so 66.857 became 66.
+- {91, 91, 60}: my code gives 60 because of m != max. Makes sense if we want the second-highest distinct mark.
+- Why stop at middle when reversing: each loop swaps a pair from both ends, so going past the middle would just swap them back to the original order.
 
 ## Part 3 — Booking Questions
-- Why no setter for phone: `phone` is the unique identity used in `equals()` and `hashCode()`. If it could change after booking, existing lookups (like `ticketsFor` or a `HashSet`) would break, and two different customers could accidentally collide or lose access to their booked tickets.
-- Why ticketsFor counts 2 (vs ==): `ticketsFor` calls `.equals()`, which compares phone numbers rather than object references, so `asha` and `ashaAgain` match. With `==`, it would compare memory addresses and only count `1`.
-- Why equals and hashCode go together: Hash-based collections like `HashSet` or `HashMap` check `hashCode()` first to pick a bucket before calling `equals()`. If `equals()` is overridden without `hashCode()`, two equal `Customer` objects could land in different buckets and be treated as duplicates or not found.
-- Why Ticket is abstract: A generic `Ticket` has no real ticket type or price of its own, so `new Ticket(5, asha)` wouldn't represent a valid bookable seat category. Making it abstract forces callers to create a concrete ticket subclass.
-- Why SeatAlreadyBookedException is checked vs InvalidSeatException unchecked: A seat already being taken is a normal, expected business conflict that callers should explicitly handle and recover from (so checked). Passing a seat like `15` for a 10-seat show is a programming/input-validation mistake (so unchecked).
-- Regular ticket raised to 180 — how many classes change & how Student follows: Only **1** class (`RegularTicket`) needs to change. `StudentTicket.price()` calls `applyDiscount(super.price())`, so it automatically calculates 20% off `180.0` (`Rs 144.0`).
-
+- Why no setter for phone: phone is used to identify the customer in equals and hashCode. If it changed after booking, lookups would break.
+- Why ticketsFor counts 2: ticketsFor uses equals() which compares phone numbers, not memory addresses. If it used == it would only count 1.
+- Why equals and hashCode together: HashSet/HashMap check hashCode first to find the bucket before calling equals. Without hashCode, equal objects might not be found.
+- Why Ticket is abstract: a plain Ticket doesn't have a real type or price, so creating new Ticket() wouldn't make sense.
+- Checked vs unchecked: seat already booked is a normal booking issue the caller should handle (checked). Seat 15 out of 10 is an invalid input bug (unchecked).
+- Regular raised to 180: only 1 class (RegularTicket) needs to change. StudentTicket uses super.price() so it automatically becomes 144.0.
 
 ## Part 4 — Git Questions
-- Why use a branch instead of main: Working on a branch keeps `main` stable and working in a real team. Teammates can review and test changes before merging, and incomplete or buggy code won't break the main codebase.
-- git log --oneline count & which commits are on main: 4 commits before this final Part 4 commit (5 total after committing these answers). Only the initial commit (`f56f0ad Initial commit: add README`) is on `main`.
+- Why use a branch instead of main: keeps main stable so teammates don't get broken or half-done code before it's reviewed.
+- git log --oneline count: 4 commits before this Part 4 commit (5 total after). Only the initial commit (f56f0ad Initial commit: add README) is on main.
