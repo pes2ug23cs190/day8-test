@@ -86,3 +86,13 @@ Right, because reference type controls what compiles, while actual object type c
 - Likely mistake for 66.00: Integer division (`sum / marks.length`) was done before assigning to `double`, which truncated `66.857...` to `66` before formatting.
 - Behavior on {91, 91, 60} (91 vs 60) & defense: Because of `m != max`, my logic returns `60`. That makes sense when asking for the second-highest *distinct* score (the runner-up value below the top score of 91).
 - Why reverse loop stops at middle / what happens if it goes to end: Each iteration swaps a pair from the front and back; stopping at `length / 2` swaps every pair once. If it ran to the end, it would swap every pair back and leave the array unchanged.
+
+
+
+## Part 3 — Booking Questions
+- Why no setter for phone: `phone` is the unique identity used in `equals()` and `hashCode()`. If it could change after booking, existing lookups (like `ticketsFor` or a `HashSet`) would break, and two different customers could accidentally collide or lose access to their booked tickets.
+- Why ticketsFor counts 2 (vs ==): `ticketsFor` calls `.equals()`, which compares phone numbers rather than object references, so `asha` and `ashaAgain` match. With `==`, it would compare memory addresses and only count `1`.
+- Why equals and hashCode go together: Hash-based collections like `HashSet` or `HashMap` check `hashCode()` first to pick a bucket before calling `equals()`. If `equals()` is overridden without `hashCode()`, two equal `Customer` objects could land in different buckets and be treated as duplicates or not found.
+- Why Ticket is abstract: A generic `Ticket` has no real ticket type or price of its own, so `new Ticket(5, asha)` wouldn't represent a valid bookable seat category. Making it abstract forces callers to create a concrete ticket subclass.
+- Why SeatAlreadyBookedException is checked vs InvalidSeatException unchecked: A seat already being taken is a normal, expected business conflict that callers should explicitly handle and recover from (so checked). Passing a seat like `15` for a 10-seat show is a programming/input-validation mistake (so unchecked).
+- Regular ticket raised to 180 — how many classes change & how Student follows: Only **1** class (`RegularTicket`) needs to change. `StudentTicket.price()` calls `applyDiscount(super.price())`, so it automatically calculates 20% off `180.0` (`Rs 144.0`).
