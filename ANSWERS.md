@@ -76,3 +76,13 @@ d.fetch();
 Actual output:
 Does not compile on a.fetch(); (Woof if that line is removed).
 Right, because reference type controls what compiles, while actual object type controls which overridden method runs.
+
+
+## Part 2 — A1 Questions
+- Why not multiply 350 by 4.50 / how code avoids double-charging: Slab billing charges different rates for different ranges of units; the code adds the fixed cost of completed lower slabs and only multiplies the remaining units above each threshold (e.g., `units - 200` for the 201–400 slab).
+- Situation where returning instead of printing is more useful: When the caller needs to use the bill amount in further calculations, like summing monthly bills for multiple houses, applying a late fee, or saving it to a database.
+
+## Part 2 — A2 Questions
+- Likely mistake for 66.00: Integer division (`sum / marks.length`) was done before assigning to `double`, which truncated `66.857...` to `66` before formatting.
+- Behavior on {91, 91, 60} (91 vs 60) & defense: Because of `m != max`, my logic returns `60`. That makes sense when asking for the second-highest *distinct* score (the runner-up value below the top score of 91).
+- Why reverse loop stops at middle / what happens if it goes to end: Each iteration swaps a pair from the front and back; stopping at `length / 2` swaps every pair once. If it ran to the end, it would swap every pair back and leave the array unchanged.
