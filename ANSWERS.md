@@ -96,3 +96,8 @@ Right, because reference type controls what compiles, while actual object type c
 - Why Ticket is abstract: A generic `Ticket` has no real ticket type or price of its own, so `new Ticket(5, asha)` wouldn't represent a valid bookable seat category. Making it abstract forces callers to create a concrete ticket subclass.
 - Why SeatAlreadyBookedException is checked vs InvalidSeatException unchecked: A seat already being taken is a normal, expected business conflict that callers should explicitly handle and recover from (so checked). Passing a seat like `15` for a 10-seat show is a programming/input-validation mistake (so unchecked).
 - Regular ticket raised to 180 — how many classes change & how Student follows: Only **1** class (`RegularTicket`) needs to change. `StudentTicket.price()` calls `applyDiscount(super.price())`, so it automatically calculates 20% off `180.0` (`Rs 144.0`).
+
+
+## Part 4 — Git Questions
+- Why use a branch instead of main: Working on a branch keeps `main` stable and working in a real team. Teammates can review and test changes before merging, and incomplete or buggy code won't break the main codebase.
+- git log --oneline count & which commits are on main: 4 commits before this final Part 4 commit (5 total after committing these answers). Only the initial commit (`f56f0ad Initial commit: add README`) is on `main`.
